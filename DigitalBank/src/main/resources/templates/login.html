@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Bank - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .alert {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .alert-error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .alert-success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <div class="login-header">
+        <h1>🏦 Digital Bank</h1>
+        <p>Welcome back! Please login to your account</p>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <form id="loginForm">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required placeholder="Enter your username">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="Enter your password">
+        </div>
+
+        <button type="submit" class="login-btn">Login</button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+        </div>
+    </form>
+
+</div>
+
+<script>
+    const API_URL = 'http://localhost:9091';
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const alertBox = document.getElementById('alertBox');
+        const loading = document.getElementById('loading');
+
+        loading.style.display = 'block';
+        alertBox.style.display = 'none';
+
+        try {
+            const response = await fetch(`${API_URL}/api/auth/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('username', data.username);
+                localStorage.setItem('roles', JSON.stringify(data.roles));
+
+                // ✅ DETAILED ROLE CHECKING
+                console.log('=== LOGIN SUCCESS ===');
+                console.log('Login response:', data);
+                console.log('Username:', data.username);
+                console.log('Roles:', data.roles);
+                console.log('Roles type:', typeof data.roles);
+                console.log('Is Array?:', Array.isArray(data.roles));
+
+                alertBox.className = 'alert alert-success';
+                alertBox.textContent = 'Login successful! Redirecting...';
+                alertBox.style.display = 'block';
+
+                // ✅ SUPER FIXED: Check if roles array contains ROLE_ADMIN
+                console.log('=== ROLE CHECK DEBUG ===');
+                console.log('Roles received:', data.roles);
+                console.log('Roles type:', typeof data.roles);
+                console.log('Is Array?:', Array.isArray(data.roles));
+
+                let isAdmin = false;
+
+                if (Array.isArray(data.roles)) {
+                    // Check each role
+                    data.roles.forEach(role => {
+                        console.log('Checking role:', role);
+                        if (role.includes('ADMIN')) {
+                            console.log('✅ ADMIN role found!');
+                            isAdmin = true;
+                        }
+                    });
+                } else if (typeof data.roles === 'string') {
+                    console.log('Roles is string:', data.roles);
+                    isAdmin = data.roles.includes('ADMIN');
+                }
+
+                console.log('Final isAdmin value:', isAdmin);
+                console.log('======================');
+
+                setTimeout(() => {
+                    if (isAdmin) {
+                        console.log('🎯 Redirecting to ADMIN dashboard');
+                        window.location.href = '/admin-dashboard';
+                    } else {
+                        console.log('🎯 Redirecting to USER dashboard');
+                        window.location.href = '/user-dashboard';
+                    }
+                }, 1500);
+            } else {
+                alertBox.className = 'alert alert-error';
+                alertBox.textContent = data.message || 'Invalid username or password';
+                alertBox.style.display = 'block';
+            }
+        } catch (error) {
+            console.error('Login error:', error);
+            alertBox.className = 'alert alert-error';
+            alertBox.textContent = 'Connection error. Please try again.';
+            alertBox.style.display = 'block';
+        } finally {
+            loading.style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>

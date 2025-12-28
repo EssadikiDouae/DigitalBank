@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Comptes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .nav a {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover {
+            background: #764ba2;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-add {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-add:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .table-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+
+
+        .btn-detail {
+            background: #4dabf7;
+            padding: 8px 15px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-detail:hover {
+            background: #339af0;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.error {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .message.success {
+            background: #51cf66;
+            color: white;
+        }
+
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #764ba2;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        #specificFields {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Liste des Comptes</h1>
+        <div class="nav">
+            <a href="/admin-dashboard">Dashboard</a>
+            <a href="/clients">Clients</a>
+            <a href="/comptes">Comptes</a>
+            <a href="/operations">Opérations</a>
+        </div>
+    </div>
+
+    <div class="top-actions">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder=" Rechercher ...">
+        </div>
+        <button class="btn-add" onclick="openCreateModal()">
+             Créer Compte
+        </button>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <div class="table-card">
+        <h2>Tous les Comptes</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Client</th>
+                <th>Solde (MAD)</th>
+                <th>Statut</th>
+                <th>Date Création</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="comptesTable">
+            <tr>
+                <td colspan="7" style="text-align: center;">Chargement...</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="createClientModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Créer un Nouveau Client</h2>
+            <span class="close" onclick="closeCreateClientModal()">&times;</span>
+        </div>
+        <form id="createClientForm">
+            <div class="form-group">
+                <label>Nom Complet *</label>
+                <input type="text" id="clientNom" required placeholder="Ex: Douae Essadiki">
+            </div>
+
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="clientEmail" required placeholder="Ex: douae@gmail.com">
+            </div>
+
+            <div class="form-group">
+                <label>Mot de Passe *</label>
+                <input type="password" id="clientPassword" required placeholder="Entrez un mot de passe">
+            </div>
+
+            <button type="submit" class="btn">Créer le Client</button>
+        </form>
+    </div>
+</div>
+
+
+<div id="createModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Créer un Nouveau Compte Bancaire</h2>
+            <span class="close" onclick="closeCreateModal()">&times;</span>
+        </div>
+        <form id="createForm">
+            <div class="form-group">
+                <label>Client *</label>
+                <select id="clientId" required>
+                    <option value="">Chargement...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Type de Compte *</label>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="compteType" value="courant" checked>
+                        Compte Courant (CC)
+                    </label>
+                    <label>
+                        <input type="radio" name="compteType" value="epargne">
+                        Compte Épargne (CE)
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Solde Initial (MAD) *</label>
+                <input type="number" id="soldeInitial" step="0.01" min="0" required placeholder="0.00">
+            </div>
+
+            <div class="form-group">
+                <label>Devise</label>
+                <select id="devise">
+                    <option value="MAD">MAD (Dirham Marocain)</option>
+
+                </select>
+            </div>
+
+            <div id="specificFields">
+
+                <div id="courantFields">
+                    <div class="form-group">
+                        <label>Découvert Autorisé (MAD)</label>
+                        <input type="number" id="decouvert" step="0.01" min="0" value="0" placeholder="0.00">
+                    </div>
+                </div>
+                <div id="epargneFields" style="display: none;">
+                    <div class="form-group">
+                        <label>Taux d'Intérêt (%)</label>
+                        <input type="number" id="tauxInteret" step="0.01" min="0" max="100" value="3.5" placeholder="3.5">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn">Créer le Compte</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('token');
+    const username = localStorage.getItem('username');
+    let allComptes = [];
+
+    if (!token) window.location.href = '/login';
+
+    if (username) {
+        const userDiv = document.createElement('div');
+        userDiv.style.cssText = 'position:fixed;top:20px;right:20px;background:white;padding:10px 20px;border-radius:8px;box-shadow:0 4px 8px rgba(0,0,0,0.2);display:flex;align-items:center;gap:10px;z-index:9999;';
+        userDiv.innerHTML = `<span style="color:#667eea;font-weight:bold;">👤 ${username}</span>
+        <button onclick="logout()" style="padding:5px 15px;background:#ff6b6b;color:white;border:none;border-radius:5px;cursor:pointer;font-weight:bold;">Logout</button>`;
+        document.body.appendChild(userDiv);
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+        window.location.href = '/login';
+    }
+
+    const originalFetch = window.fetch;
+    window.fetch = function(url, options={}) {
+        if (url.startsWith('/api/')) {
+            if (!options.headers) options.headers = {};
+            options.headers['Authorization'] = `Bearer ${token}`;
+            options.headers['Content-Type'] = 'application/json';
+        }
+        return originalFetch(url, options);
+    };
+
+    document.querySelectorAll('input[name="compteType"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            const courantFields = document.getElementById('courantFields');
+            const epargneFields = document.getElementById('epargneFields');
+
+            if (e.target.value === 'courant') {
+                courantFields.style.display = 'block';
+                epargneFields.style.display = 'none';
+            } else {
+                courantFields.style.display = 'none';
+                epargneFields.style.display = 'block';
+            }
+        });
+    });
+
+    async function loadComptes() {
+        try {
+            const response = await fetch('/api/comptes');
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+
+            allComptes = await response.json();
+            displayComptes(allComptes);
+        } catch (error) {
+            showMessage('Erreur de chargement des comptes', 'error');
+        }
+    }
+
+    function displayComptes(comptes) {
+        const tbody = document.getElementById('comptesTable');
+
+        if (comptes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">Aucun compte trouvé</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = comptes.map(compte => {
+            const type = compte.decouvert !== undefined ? 'COURANT' : 'EPARGNE';
+            const typeClass = type === 'COURANT' ? 'badge-courant' : 'badge-epargne';
+            const clientNom = compte.client ? compte.client.nom : 'N/A';
+
+            return `
+                <tr>
+                    <td>${compte.id.substring(0, 20)}...</td>
+                    <td><span class="badge ${typeClass}">${type}</span></td>
+                    <td>${clientNom}</td>
+                    <td>${compte.solde.toFixed(2)}</td>
+                    <td>${compte.statut}</td>
+                    <td>${new Date(compte.dateCreation).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn-detail" onclick="viewDetail('${compte.id}')">Détail</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+        const filtered = allComptes.filter(c =>
+            c.id.toLowerCase().includes(searchTerm) ||
+            (c.client && c.client.nom.toLowerCase().includes(searchTerm))
+        );
+        displayComptes(filtered);
+    });
+
+    window.viewDetail = function(compteId) {
+        window.location.href = `/account-detail?accountId=${compteId}`;
+    };
+
+
+    async function loadClients() {
+        try {
+            const response = await fetch('/api/clients');
+            const clients = await response.json();
+
+            const select = document.getElementById('clientId');
+            select.innerHTML = '<option value="">Sélectionner un client</option>' +
+                clients.map(c => `<option value="${c.id}">${c.nom} (${c.email})</option>`).join('');
+        } catch (error) {
+            showMessage('Erreur de chargement des clients', 'error');
+        }
+    }
+
+    function openCreateModal() {
+        document.getElementById('createModal').style.display = 'block';
+        loadClients();
+    }
+
+    function closeCreateModal() {
+        document.getElementById('createModal').style.display = 'none';
+        document.getElementById('createForm').reset();
+    }
+
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const clientId = document.getElementById('clientId').value;
+        const compteType = document.querySelector('input[name="compteType"]:checked').value;
+        const soldeInitial = parseFloat(document.getElementById('soldeInitial').value);
+        const devise = document.getElementById('devise').value;
+
+        if (!clientId) {
+            showMessage('Veuillez sélectionner un client', 'error');
+            return;
+        }
+
+        try {
+            let endpoint, body;
+
+            if (compteType === 'courant') {
+                const decouvert = parseFloat(document.getElementById('decouvert').value) || 0;
+                endpoint = '/api/comptes/courant';
+                body = { clientId, soldeInitial, decouvert, devise };
+            } else {
+                const tauxInteret = parseFloat(document.getElementById('tauxInteret').value) || 3.5;
+                endpoint = '/api/comptes/epargne';
+                body = { clientId, soldeInitial, tauxInteret, devise };
+            }
+
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                body: JSON.stringify(body)
+            });
+
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+
+            showMessage('Compte créé avec succès!', 'success');
+            closeCreateModal();
+            loadComptes();
+        } catch (error) {
+            showMessage('Erreur lors de la création: ' + error.message, 'error');
+        }
+    });
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('createModal');
+        if (event.target === modal) {
+            closeCreateModal();
+        }
+    }
+
+    function showMessage(text, type) {
+        const msg = document.getElementById('message');
+        msg.textContent = text;
+        msg.className = `message ${type}`;
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; }, 3000);
+    }
+
+    loadComptes();
+</script>
+</body>
+</html>

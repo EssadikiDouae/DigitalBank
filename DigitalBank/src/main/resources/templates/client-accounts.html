@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comptes Client - Digital Bank</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .nav a {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover {
+            background: #764ba2;
+        }
+
+        .client-info {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .client-info h2 {
+            color: #51cf66;
+            margin-bottom: 15px;
+        }
+
+        .client-info p {
+            font-size: 16px;
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .table-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .table-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .badge-saving {
+            background: #51cf66;
+        }
+
+        .badge-current {
+            background: #4dabf7;
+        }
+
+        .btn-detail {
+            background: #4dabf7;
+            padding: 8px 15px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-detail:hover {
+            background: #339af0;
+        }
+
+        .btn-back {
+            background: #868e96;
+            padding: 10px 20px;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .btn-back:hover {
+            background: #495057;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.error {
+            background: #ff6b6b;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Comptes du Client</h1>
+        <div class="nav">
+            <a href="/admin-dashboard">Dashboard</a>
+            <a href="/clients">Clients</a>
+            <a href="/comptes">Comptes</a>
+            <a href="/operations">Opérations</a>
+        </div>
+    </div>
+
+    <a href="/clients" class="btn-back">← Retour aux clients</a>
+
+    <div class="message" id="message"></div>
+
+    <div class="client-info">
+        <h2>Customer : ID n°<span id="clientId">-</span></h2>
+        <h3 id="clientName">Chargement...</h3>
+        <p id="clientEmail">-</p>
+    </div>
+
+
+    <div class="table-card">
+        <h2>Accounts</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Balance</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="accountsTable">
+            <tr>
+                <td colspan="4" style="text-align: center;">Chargement...</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('token');
+    const username = localStorage.getItem('username');
+
+    if (!token) window.location.href = '/login';
+
+    if (username) {
+        const userDiv = document.createElement('div');
+        userDiv.style.cssText = 'position:fixed;top:20px;right:20px;background:white;padding:10px 20px;border-radius:8px;box-shadow:0 4px 8px rgba(0,0,0,0.2);display:flex;align-items:center;gap:10px;z-index:9999;';
+        userDiv.innerHTML = `<span style="color:#667eea;font-weight:bold;">${username}</span>
+        <button onclick="logout()" style="padding:5px 15px;background:#ff6b6b;color:white;border:none;border-radius:5px;cursor:pointer;font-weight:bold;">Logout</button>`;
+        document.body.appendChild(userDiv);
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+        window.location.href = '/login';
+    }
+
+    const originalFetch = window.fetch;
+    window.fetch = function(url, options={}) {
+        if (url.startsWith('/api/')) {
+            if (!options.headers) options.headers = {};
+            options.headers['Authorization'] = `Bearer ${token}`;
+        }
+        return originalFetch(url, options);
+    };
+
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const clientId = urlParams.get('clientId');
+
+    if (!clientId) {
+        showMessage('Client ID manquant', 'error');
+        setTimeout(() => window.location.href = '/clients', 2000);
+    }
+
+
+    async function loadClientInfo() {
+        try {
+            const response = await fetch(`/api/clients/${clientId}`);
+            if (!response.ok) throw new Error('Client not found');
+
+            const client = await response.json();
+            document.getElementById('clientId').textContent = client.id;
+            document.getElementById('clientName').textContent = client.nom;
+            document.getElementById('clientEmail').textContent = client.email;
+        } catch (error) {
+            showMessage('Erreur de chargement du client', 'error');
+        }
+    }
+
+
+    async function loadAccounts() {
+        try {
+            const response = await fetch(`/api/clients/${clientId}/comptes`);
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+
+            const accounts = await response.json();
+            const tbody = document.getElementById('accountsTable');
+
+            if (accounts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Aucun compte pour ce client</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = accounts.map(account => {
+                const type = account.decouvert !== undefined ? 'CurrentAccount' : 'SavingAccount';
+                const badgeClass = type === 'SavingAccount' ? 'badge-saving' : 'badge-current';
+                const balance = account.solde.toFixed(2) + ' DH';
+
+                return `
+                    <tr>
+                        <td>${account.id.substring(0, 30)}...</td>
+                        <td><span class="badge ${badgeClass}">${type}</span></td>
+                        <td>${balance}</td>
+                        <td>
+                            <button class="btn-detail" onclick="viewAccountDetail('${account.id}')">Detail</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        } catch (error) {
+            showMessage('Erreur de chargement des comptes', 'error');
+        }
+    }
+
+    // View account detail
+    window.viewAccountDetail = function(accountId) {
+        window.location.href = `/account-detail?accountId=${accountId}`;
+    };
+
+    function showMessage(text, type) {
+        const msg = document.getElementById('message');
+        msg.textContent = text;
+        msg.className = `message ${type}`;
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; }, 3000);
+    }
+
+    loadClientInfo();
+    loadAccounts();
+</script>
+</body>
+</html>

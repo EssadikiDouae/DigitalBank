@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Utilisateurs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .nav a {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover {
+            background: #764ba2;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-add-client {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-add-client:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .table-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .btn-edit {
+            background: #51cf66;
+            padding: 8px 15px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-edit:hover {
+            background: #40c057;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            padding: 8px 15px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+
+        .btn-accounts {
+            background: #ffd93d;
+            padding: 8px 15px;
+            color: #333;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-accounts:hover {
+            background: #ffc700;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #51cf66;
+            color: white;
+        }
+
+        .message.error {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+
+        .info-box p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #1971c2;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Gestion des Utilisateurs</h1>
+        <div class="nav">
+            <a href="/admin-dashboard">Dashboard</a>
+            <a href="/clients">Utilisateurs</a>
+            <a href="/comptes">Comptes</a>
+            <a href="/operations">Opérations</a>
+        </div>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <div class="top-actions">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder=" Rechercher ...">
+        </div>
+        <button class="btn-add-client" onclick="openAddModal()">
+            Ajouter Utilisateur
+        </button>
+    </div>
+
+    <div class="table-card">
+        <h2>Liste des Utilisateurs</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="clientsTable">
+            <tr>
+                <td colspan="4" style="text-align: center;">Chargement...</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<div id="addModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Ajouter un Utilisateur</h2>
+            <span class="close" onclick="closeAddModal()">&times;</span>
+        </div>
+
+
+
+        <form id="addForm">
+            <div class="form-group">
+                <label>Nom Complet *</label>
+                <input type="text" id="addNom" required placeholder="Ex: Douae Essadiki">
+            </div>
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="addEmail" required placeholder="Ex: douae@gmail.com">
+            </div>
+            <div class="form-group">
+                <label>Mot de Passe *</label>
+                <input type="password" id="addPassword" required placeholder="Mot de passe pour se connecter">
+            </div>
+            <button type="submit" class="btn">Créer l'Utilisateur</button>
+        </form>
+    </div>
+</div>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Modifier Utilisateur</h2>
+            <span class="close" onclick="closeEditModal()">&times;</span>
+        </div>
+        <form id="editForm">
+            <input type="hidden" id="editId">
+            <div class="form-group">
+                <label>Nom:</label>
+                <input type="text" id="editNom" required>
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="editEmail" required>
+            </div>
+            <button type="submit" class="btn">Enregistrer</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('token');
+    const username = localStorage.getItem('username');
+    let allClients = [];
+
+    if (!token) window.location.href = '/login';
+
+    if (username) {
+        const userDiv = document.createElement('div');
+        userDiv.style.cssText = 'position:fixed;top:20px;right:20px;background:white;padding:10px 20px;border-radius:8px;box-shadow:0 4px 8px rgba(0,0,0,0.2);display:flex;align-items:center;gap:10px;z-index:9999;';
+        userDiv.innerHTML = `<span style="color:#667eea;font-weight:bold;"> ${username}</span>
+        <button onclick="logout()" style="padding:5px 15px;background:#ff6b6b;color:white;border:none;border-radius:5px;cursor:pointer;font-weight:bold;">Logout</button>`;
+        document.body.appendChild(userDiv);
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+        window.location.href = '/login';
+    }
+
+    const originalFetch = window.fetch;
+    window.fetch = function(url, options={}) {
+        if (url.startsWith('/api/')) {
+            if (!options.headers) options.headers = {};
+            options.headers['Authorization'] = `Bearer ${token}`;
+            options.headers['Content-Type'] = 'application/json';
+        }
+        return originalFetch(url, options);
+    };
+
+    async function loadClients() {
+        try {
+            const response = await fetch('/api/clients');
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            allClients = await response.json();
+            displayClients(allClients);
+        } catch (error) {
+            showMessage("Erreur de chargement des utilisateurs: " + error.message, "error");
+        }
+    }
+
+    function displayClients(clients) {
+        const tbody = document.getElementById('clientsTable');
+        if (clients.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Aucun utilisateur trouvé</td></tr>';
+            return;
+        }
+        tbody.innerHTML = clients.map(c => `
+            <tr>
+                <td>${c.id}</td>
+                <td>${c.nom}</td>
+                <td>${c.email}</td>
+                <td>
+                    <button class="btn-edit" onclick="openEditModal(${c.id}, '${c.nom.replace(/'/g, "\\'")}', '${c.email}')">✏️ Modifier</button>
+                    <button class="btn-danger" onclick="deleteClient(${c.id})">🗑️ Supprimer</button>
+                    <button class="btn-accounts" onclick="viewAccounts(${c.id})">🏦 Comptes</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+        const filtered = allClients.filter(c =>
+            c.nom.toLowerCase().includes(searchTerm) ||
+            c.email.toLowerCase().includes(searchTerm)
+        );
+        displayClients(filtered);
+    });
+
+    function openAddModal() {
+        document.getElementById('addModal').style.display = 'block';
+    }
+
+    function closeAddModal() {
+        document.getElementById('addModal').style.display = 'none';
+        document.getElementById('addForm').reset();
+    }
+
+    document.getElementById('addForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const nom = document.getElementById('addNom').value;
+        const email = document.getElementById('addEmail').value;
+        const password = document.getElementById('addPassword').value;
+
+        try {
+
+            const clientResponse = await fetch('/api/clients', {
+                method: 'POST',
+                body: JSON.stringify({ nom, email })
+            });
+
+            if (!clientResponse.ok) {
+                const error = await clientResponse.text();
+                throw new Error(error);
+            }
+
+            const client = await clientResponse.json();
+
+
+            const userResponse = await fetch('/api/auth/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    username: email,
+                    password: password,
+                    email: email,
+                    fullName: nom
+                })
+            });
+
+            if (!userResponse.ok) {
+
+                await fetch(`/api/clients/${client.id}`, { method: 'DELETE' });
+                throw new Error("Erreur lors de la création du compte");
+            }
+
+
+            const userData = await userResponse.json();
+
+
+            showMessage('Utilisateur créé avec succès! Username: ' + email, 'success');
+            closeAddModal();
+            loadClients();
+        } catch (error) {
+            showMessage('Erreur: ' + error.message, 'error');
+        }
+    });
+
+    function openEditModal(id, nom, email) {
+        document.getElementById('editId').value = id;
+        document.getElementById('editNom').value = nom;
+        document.getElementById('editEmail').value = email;
+        document.getElementById('editModal').style.display = 'block';
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    document.getElementById('editForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const id = document.getElementById('editId').value;
+        const nom = document.getElementById('editNom').value;
+        const email = document.getElementById('editEmail').value;
+
+        try {
+            const response = await fetch(`/api/clients/${id}`, {
+                method: 'PUT',
+                body: JSON.stringify({ nom, email })
+            });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            showMessage('Utilisateur modifié avec succès!', 'success');
+            closeEditModal();
+            loadClients();
+        } catch (error) {
+            showMessage('Erreur: ' + error.message, 'error');
+        }
+    });
+
+    window.deleteClient = async function(id) {
+        if (!confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur et son compte?')) return;
+        try {
+            const response = await fetch(`/api/clients/${id}`, { method: 'DELETE' });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            showMessage('Utilisateur supprimé avec succès!', 'success');
+            loadClients();
+        } catch (error) {
+            showMessage('Erreur: ' + error.message, 'error');
+        }
+    };
+
+    window.viewAccounts = function(clientId) {
+        window.location.href = `/client-accounts?clientId=${clientId}`;
+    };
+
+    function showMessage(text, type) {
+        const msg = document.getElementById('message');
+        msg.textContent = text;
+        msg.className = `message ${type}`;
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; }, 5000);
+    }
+
+    window.onclick = function(event) {
+        const addModal = document.getElementById('addModal');
+        const editModal = document.getElementById('editModal');
+        if (event.target === addModal) closeAddModal();
+        if (event.target === editModal) closeEditModal();
+    }
+
+    loadClients();
+</script>
+</body>
+</html>
